@@ -23,7 +23,7 @@ network-traffic-analyzer/
 ├── parser/                       # [Maxime] PCAP-to-CSV parser & 5-tuple flow reconstructor
 ├── Analyzer/                     # [Théo] Metrics notebook and example output
 ├── degradation/                  # [Vivien] Trace capture & sampling/truncation scripts
-├── evaluation/                   # [Clovis] Wireshark validation, error calculation & plotting
+├── evaluation/                   # [Clovis] Sampling analysis from metrics.json
 ├── Fichiers_de_test/             # Local sample captures and CSV/TShark exports
 ├── plots/                        # Generated figures for the technical report
 ├── requirements.txt              # Python dependencies
@@ -85,32 +85,32 @@ Every parsed trace produces a CSV sorted by `timestamp` with one header line and
 
 ## 5. Reproducing the Experiments
 
-Use a classic `.pcap` capture (convert `.pcapng` with `editcap -F pcap input.pcapng output.pcap`).
-Run the evaluation with its default sampling rates, five random seeds and snap lengths:
+Evaluation uses only `Analyzer/metrics.json`. It samples protocol counts,
+packet-size distribution, inter-arrival samples and RTT samples stored in that
+file, then compares each result with the full-data metric. Five fixed seeds are
+used at 100%, 50%, 20%, 10% and 5% sample fractions.
 ```bash
-python -m evaluation.run_experiments --input path\to\baseline.pcap --output-dir evaluation\results
+python -m evaluation.run_experiments --metrics Analyzer\metrics.json --output evaluation\results\summary.csv
 ```
 
-The output includes degraded captures, parsed packet CSVs, `baseline_metrics.json`,
-per-metric errors in `errors.csv`, and seed averages/deviations in `summary.csv`.
-
-Validate the sample baseline against the included TShark packet export:
-```bash
-python -m evaluation.validate_wireshark --metrics Analyzer\metrics.json --reference-packets Fichiers_de_test\tshark.csv
-```
-This compares against TShark's packet fields, not Wireshark's Statistics panels.
-The default validation tolerance is 1%.
-
-Generate plots from the experiment summary:
+Plot the mean error and standard deviation:
 ```bash
 python -m evaluation.generate_plots --summary evaluation\results\summary.csv --output-dir plots
 ```
 
+This evaluates subsampling of observations already stored in the JSON; it does
+not replay packet sampling or truncation on a capture. The JSON contains neither
+packet-level truncation data nor an independent Wireshark reference.
+
 ---
 
-## 6. Metrics Evaluated
+## 6. Metrics in Analyzer Output
 
 * **Traffic Composition & Volume:** Protocol mix (packet and byte shares), throughput over time, and packet-size distributions.
 * **Timing & Flow Behavior:** Packet inter-arrival times (IAT) and 5-tuple flow durations.
 * **TCP Reliability & Latency:** Round-Trip Time (RTT) estimates (via SYN/SYN-ACK and data/ACK matching) and retransmission counts/rates.
-* **Degradation Error Metrics:** Relative percentage error, signed bias (under- vs. over-estimation), percentile shifts (`p50`, `p95`, `p99`), and multi-seed mean $\pm$ standard deviation.
+
+The evaluation estimates sampling error only for protocol shares, mean payload
+size, mean inter-arrival time, and mean/median handshake RTT. Since the JSON has
+no packet-level capture data or independent reference, these scripts do not
+evaluate snaplen truncation or validate against Wireshark.

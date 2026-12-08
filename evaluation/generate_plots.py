@@ -1,50 +1,49 @@
 import argparse
+import csv
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import pandas as pd
-
-
-METRICS = {
-    "protocol.TCP.packet_share_pct": "TCP packets",
-    "throughput.capture_average_bps": "Throughput",
-    "packet_size.mean_payload_bytes": "Payload size",
-    "inter_arrival_seconds.mean": "Inter-arrival time",
-    "flow_duration_seconds.mean": "Flow duration",
-    "rtt_handshake_ms.mean": "Handshake RTT",
-    "retransmissions.percentage": "Retransmissions",
-}
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Plot representative degradation errors.")
+    parser = argparse.ArgumentParser(description="Plot sampling errors from evaluation summary.")
     parser.add_argument("--summary", default="evaluation/results/summary.csv")
     parser.add_argument("--output-dir", default="plots")
     args = parser.parse_args()
-    data = pd.read_csv(args.summary)
-    if data.empty:
+
+    with open(args.summary, newline="", encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+    if not rows:
         parser.error("Summary CSV is empty.")
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
-    for mode, rows in data.groupby("mode"):
-        figure, axis = plt.subplots(figsize=(9, 5))
-        for metric, label in METRICS.items():
-            points = rows[rows.metric == metric].sort_values("parameter")
-            if not points.empty:
-                axis.errorbar(
-                    points.parameter, points.mean_signed_error_pct,
-                    yerr=points.std_signed_error_pct, marker="o", label=label,
-                )
+    groups = {}
+    for row in rows:
+        groups.setdefault(row["metric"].split(".")[0], []).append(row)
+
+    for group, values in groups.items():
+        figure, axis = plt.subplots()
+        for metric in sorted({row["metric"] for row in values}):
+            points = sorted(
+                (row for row in values if row["metric"] == metric),
+                key=lambda row: float(row["sample_fraction"]),
+            )
+            axis.errorbar(
+                [float(row["sample_fraction"]) for row in points],
+                [float(row["mean_error_pct"]) for row in points],
+                yerr=[float(row["std_error_pct"]) for row in points],
+                marker="o", label=metric.split(".")[-1],
+            )
         axis.axhline(0, color="black", linewidth=0.8)
-        axis.set(title=f"{mode.title()} errors",
-                 xlabel="Parameter", ylabel="Signed error (%)")
+        axis.set(xlabel="Fraction of stored observations sampled", ylabel="Mean error (%)")
+        axis.set_title(group.replace("_", " ").title())
         axis.grid(True, alpha=0.3)
         axis.legend()
         figure.tight_layout()
-        figure.savefig(output / f"errors_{mode}.png", dpi=160)
+        figure.savefig(output / f"{group}.png", dpi=150)
         plt.close(figure)
 
 
