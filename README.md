@@ -12,7 +12,7 @@
 
 High-speed network monitoring rarely captures every packet in full due to storage, CPU, and bandwidth constraints. Operators typically rely on **packet sampling** (capturing 1-in-$N$ packets or random subsets) or **packet truncation** (slicing packets at a fixed `snaplen` byte boundary). 
 
-This project implements a modular, reproducible Python pipeline that parses raw `.pcap` packet traces, extracts key network performance metrics, systematically degrades the traces, and quantifies the resulting estimation errors against full-trace baselines and Wireshark ground truth.
+This project implements a modular, reproducible Python pipeline that parses raw `.pcap` packet traces, extracts key network performance metrics, systematically degrades the traces, and quantifies estimation errors against full-trace baselines.
 
 ---
 
@@ -21,11 +21,10 @@ This project implements a modular, reproducible Python pipeline that parses raw 
 ```text
 network-traffic-analyzer/
 ├── parser/                       # [Maxime] PCAP-to-CSV parser & 5-tuple flow reconstructor
-├── analyzer/                     # [Théo] Core traffic metric computation engine
+├── Analyzer/                     # [Théo] Metrics notebook and example output
 ├── degradation/                  # [Vivien] Trace capture & sampling/truncation scripts
 ├── evaluation/                   # [Clovis] Wireshark validation, error calculation & plotting
-├── data/                         # Sample traces (large .pcap/.csv files ignored via .gitignore)
-│   └── sample.pcap               # Golden reference trace for integration testing
+├── Fichiers_de_test/             # Local sample captures and CSV/TShark exports
 ├── plots/                        # Generated figures for the technical report
 ├── requirements.txt              # Python dependencies
 └── README.md                     # Project documentation & reproduction guide
@@ -86,31 +85,25 @@ Every parsed trace produces a CSV sorted by `timestamp` with one header line and
 
 ## 5. Reproducing the Experiments
 
-*(Note: Update script filenames and CLI flags below as modules are finalized.)*
-
-### Step 1: Parse Baseline & Degraded PCAPs
-Convert raw `.pcap` files into standardized packet tables and 5-tuple flow lists:
+Use a classic `.pcap` capture (convert `.pcapng` with `editcap -F pcap input.pcapng output.pcap`).
+Run the evaluation with its default sampling rates, five random seeds and snap lengths:
 ```bash
-python parser/parse_pcap.py --input data/sample.pcap --output data/sample_packets.csv --flows data/sample_flows.csv
+python -m evaluation.run_experiments --input path\to\baseline.pcap --output-dir evaluation\results
 ```
 
-### Step 2: Generate Degraded Traces
-Produce systematically sampled ($1\text{-in-}N$), multi-seed randomly sampled, and truncated (`snaplen`) versions of a baseline capture:
-```bash
-python degradation/degrade_trace.py --input data/baseline.pcap --output-dir data/degraded/ --seeds 42 101 202 303 404
-```
+The output includes degraded captures, parsed packet CSVs, `baseline_metrics.json`,
+per-metric errors in `errors.csv`, and seed averages/deviations in `summary.csv`.
 
-### Step 3: Compute Traffic Metrics
-Extract protocol mix, throughput over time, packet-size distribution, inter-arrival times, flow durations, RTT estimates, and retransmissions:
+Validate the sample baseline against the included TShark packet export:
 ```bash
-python analyzer/analyze_traffic.py --packets data/sample_packets.csv --flows data/sample_flows.csv --output data/sample_metrics.json
+python -m evaluation.validate_wireshark --metrics Analyzer\metrics.json --reference-packets Fichiers_de_test\tshark.csv
 ```
+This compares against TShark's packet fields, not Wireshark's Statistics panels.
+The default validation tolerance is 1%.
 
-### Step 4: Validate Against Wireshark & Evaluate Degradation Error
-Compare baseline metrics against Wireshark ground truth and compute error distributions across all degraded traces:
+Generate plots from the experiment summary:
 ```bash
-python evaluation/validate_wireshark.py --metrics data/sample_metrics.json
-python evaluation/evaluate_degradation.py --baseline data/baseline_metrics.json --degraded-dir data/degraded_metrics/ --plots-dir plots/
+python -m evaluation.generate_plots --summary evaluation\results\summary.csv --output-dir plots
 ```
 
 ---
