@@ -4,3 +4,5 @@ pytest-cov==7.1.0
 numpy
 pandas
 matplotlib
+plotly>=5.18,<7
+scapy>=2.5,<3
