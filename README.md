@@ -93,14 +93,10 @@ used at 100%, 50%, 20%, 10% and 5% sample fractions.
 python -m evaluation.run_experiments --metrics Analyzer\metrics.json --output evaluation\results\summary.csv
 ```
 
-Plot the mean error and standard deviation:
+Generate the sampling-error and traffic-summary plots:
 ```bash
-python -m evaluation.generate_plots --summary evaluation\results\summary.csv --output-dir plots
+python -m evaluation.generate_plots --summary evaluation\results\summary.csv --metrics Analyzer\metrics.json --output-dir plots
 ```
-
-This evaluates subsampling of observations already stored in the JSON; it does
-not replay packet sampling or truncation on a capture. The JSON contains neither
-packet-level truncation data nor an independent Wireshark reference.
 
 ---
 
