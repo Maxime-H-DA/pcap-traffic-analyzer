@@ -11,14 +11,21 @@ def metrics_from_json(data):
             packets, lambda sample, protocol=name: sample.count(protocol) / len(sample) * 100
         )
 
-    distribution = data.get("packet_size", {}).get("distribution", {})
+    packet_size = data.get("packet_size", {})
+    distribution = packet_size.get("distribution", {})
     sizes = [float(size) for size, count in distribution.items() for _ in range(int(count))]
     if sizes:
-        results["packet_size.mean_payload_bytes"] = (sizes, lambda sample: sum(sample) / len(sample))
+        metric_name = (
+            "packet_size.mean_bytes"
+            if "mean_bytes" in packet_size
+            else "packet_size.mean_payload_bytes"
+        )
+        results[metric_name] = (sizes, lambda sample: sum(sample) / len(sample))
 
     for section, fields in (
         ("inter_arrival_seconds", ("mean",)),
         ("rtt_handshake_ms", ("mean", "median")),
+        ("rtt_data_ack_ms", ("mean", "median")),
     ):
         values = data.get(section, {}).get("samples", [])
         if values:

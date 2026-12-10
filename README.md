@@ -103,10 +103,22 @@ python -m evaluation.generate_plots --summary evaluation\results\summary.csv --m
 ## 6. Metrics in Analyzer Output
 
 * **Traffic Composition & Volume:** Protocol mix (packet and byte shares), throughput over time, and packet-size distributions.
-* **Timing & Flow Behavior:** Packet inter-arrival times (IAT) and 5-tuple flow durations.
-* **TCP Reliability & Latency:** Round-Trip Time (RTT) estimates (via SYN/SYN-ACK and data/ACK matching) and retransmission counts/rates.
+* **Timing & Flow Behavior:** Global and per-flow packet inter-arrival times (IAT), plus bidirectional flow durations calculated from packet records. A flow ends after 60 seconds of inactivity by default.
+* **TCP Reliability & Latency:** Separate SYN/SYN-ACK and data/ACK RTT estimates, retransmission candidates, and keep-alive counts.
 
-The evaluation estimates sampling error only for protocol shares, mean payload
-size, mean inter-arrival time, and mean/median handshake RTT. Since the JSON has
-no packet-level capture data or independent reference, these scripts do not
-evaluate snaplen truncation or validate against Wireshark.
+The analyzer is available as an importable module and accepts `packets.csv`
+directly:
+
+```python
+from Analyzer.analyzer import analyze_packets, write_metrics
+
+report = analyze_packets("path/to/packets.csv", flow_timeout=60, throughput_window=1)
+write_metrics(report, "Analyzer/metrics.json")
+```
+
+`payload_len` is kept unknown when absent; the report records the unknown
+count. Packet-size and throughput metrics use `length`. Captures with packet
+lengths above 1500 bytes are flagged as possibly affected by TSO/GRO offload.
+The evaluation estimates sampling error for protocol shares, mean packet size,
+mean inter-arrival time, and RTT samples. It does not evaluate snaplen
+truncation or validate metrics against Wireshark.
