@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from plotly import graph_objects as go
+from plotly.offline import get_plotlyjs
 from scapy.all import ARP, DNS, Ether, ICMP, IP, IPv6, TCP, UDP, PcapReader
 from scapy.error import Scapy_Exception
 
@@ -192,18 +193,18 @@ def iso_timestamp(timestamp):
     return datetime.fromtimestamp(timestamp, timezone.utc).isoformat(timespec="milliseconds")
 
 
-def create_plot(title, data, layout, include_plotlyjs):
+def create_plot(title, data, layout, include_plotlyjs, div_id=None):
     figure = go.Figure(data=data)
     figure.update_layout(title=title, template="plotly_white", **layout)
     return figure.to_html(
         full_html=False,
         include_plotlyjs=include_plotlyjs,
         config={"displaylogo": False, "responsive": True},
+        div_id=div_id,
     )
 
 
-def write_report(
-    output_dir,
+def render_capture_section(
     capture_path,
     bin_seconds,
     summary,
@@ -213,9 +214,10 @@ def write_report(
     metrics,
     latency_bins,
     flags,
+    panel_id,
+    tab_id,
+    active,
 ):
-    output_dir.mkdir(parents=True, exist_ok=True)
-
     packet_total = summary["packet_count"]
     byte_total = summary["captured_bytes"]
     duration = summary["duration_seconds"]
@@ -229,7 +231,7 @@ def write_report(
         "Observed protocol composition (captured bytes)",
         [go.Pie(labels=labels, values=byte_values, hole=0.35)],
         {"showlegend": True},
-        include_plotlyjs=True,
+        include_plotlyjs=False,
     )
     protocol_packets_html = create_plot(
         "Observed protocol composition (packets)",
@@ -241,6 +243,7 @@ def write_report(
     times = [iso_timestamp(index * bin_seconds) for index, _ in bucket_rows]
     throughput = [values[0] / bin_seconds for _, values in bucket_rows]
     packet_rates = [values[1] / bin_seconds for _, values in bucket_rows]
+    traffic_plot_id = "{}-traffic-over-time".format(panel_id)
     traffic_html = create_plot(
         "Traffic over time",
         [
@@ -254,7 +257,11 @@ def write_report(
             ),
         ],
         {
-            "xaxis_title": "UTC time (bin start)",
+            "xaxis": {
+                "title": "UTC time (bin start)",
+                "type": "date",
+                "rangeslider": {"visible": True},
+            },
             "yaxis": {"title": "Captured bytes/s"},
             "yaxis2": {
                 "title": "Packets/s",
@@ -265,6 +272,7 @@ def write_report(
             "legend": {"orientation": "h"},
         },
         include_plotlyjs=False,
+        div_id=traffic_plot_id,
     )
 
     top_flows = flows[:10]
@@ -405,39 +413,11 @@ def write_report(
     average_rate_text = (
         "{:,.2f} bytes/s".format(average_rate) if average_rate is not None else "Unavailable"
     )
-    report_generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    hidden_attribute = "" if active else " hidden"
 
-    page = """<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Network Traffic Summary</title>
-  <style>
-    body {{ font: 16px/1.5 system-ui, sans-serif; max-width: 1200px; margin: 2rem auto; padding: 0 1rem; color: #202124; }}
-    h1, h2 {{ line-height: 1.2; }}
-    .cards {{ display: flex; flex-wrap: wrap; gap: 1rem; }}
-    .card {{ background: #f3f6fa; border-radius: 8px; padding: 1rem; min-width: 180px; }}
-    .card strong {{ display: block; font-size: 1.35rem; }}
-    table {{ border-collapse: collapse; width: 100%; }}
-    th, td {{ border-bottom: 1px solid #ddd; padding: .5rem; text-align: left; }}
-    .plot {{ margin: 1.5rem 0 2.5rem; }}
-    .explanation {{ color: #4b5563; margin-top: -.5rem; }}
-    .table-wrap {{ overflow-x: auto; margin: 1rem 0 2rem; }}
-    .flow-table {{ border-collapse: separate; border-spacing: 0; }}
-    .flow-table th {{ background: #edf2f7; position: sticky; top: 0; }}
-    .flow-table tbody tr:nth-child(even) {{ background: #f7f9fc; }}
-    .flow-table td:first-child {{ min-width: 260px; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }}
-    .flow-table-compact {{ min-width: 980px; font-size: .92rem; }}
-    .flow-table-full {{ min-width: 1450px; font-size: .88rem; }}
-    details {{ margin: 1rem 0 2rem; }}
-    summary {{ cursor: pointer; font-weight: 600; padding: .75rem; background: #f3f6fa; border-radius: 6px; }}
-    footer {{ border-top: 1px solid #ddd; margin-top: 3rem; padding: 1rem 0; color: #555; }}
-  </style>
-</head>
-<body>
-  <h1>Network Traffic Summary</h1>
-  <p><strong>Capture:</strong> {capture_name}</p>
+    page = """<section id="{panel_id}" class="capture-panel" role="tabpanel"
+  aria-labelledby="{tab_id}" tabindex="0"{hidden_attribute}>
+  <h2>{capture_name}</h2>
   <p><strong>Capture period (UTC):</strong> {start} to {end}</p>
   <p>This report uses packet metadata only and does not extract payload contents.</p>
   <h2>Overview</h2>
@@ -460,7 +440,7 @@ def write_report(
   </div>
   <p class="explanation">Comparing both shares helps distinguish byte-heavy traffic from traffic that is frequent but lightweight.</p>
   <div class="plot">{traffic_plot}</div>
-  <p class="explanation">The time series helps locate bursts, sustained load, and quieter periods. It does not by itself prove congestion or packet loss.</p>
+  <p class="explanation">Use the slider below the chart to select a time range; both throughput axes rescale to the selected interval. The chart helps locate bursts and quieter periods, but does not by itself prove congestion or packet loss.</p>
   <div class="plot">{flow_plot}</div>
   <p class="explanation">The largest bidirectional flows identify conversations contributing most to observed traffic volume.</p>
   <div class="plot">{size_plot}</div>
@@ -505,12 +485,10 @@ def write_report(
   <p class="explanation">The pie summarizes flag occurrences. A packet can carry multiple flags, so slices are shares of flag occurrences, not mutually exclusive shares of packets.</p>
   <p class="explanation">Flag patterns can provide context on connection setup, acknowledgements, closes, and resets; they are indicators, not proof of a fault.</p>
   <p><small>“Captured bytes” means the decoded packet/frame length recorded in the capture; it is not application goodput or necessarily wire bytes.</small></p>
-  <footer>
-    <p>This report was autogenerated by a network analyzer made by Vivien MOTTA, Theo METOIS, Maxime HOWILLER, and Clovis NOE.</p>
-    <p>Generated at {report_generated} UTC.</p>
-  </footer>
-</body>
-</html>""".format(
+  </section>""".format(
+        panel_id=panel_id,
+        tab_id=tab_id,
+        hidden_attribute=hidden_attribute,
         capture_name=capture_name,
         start=start,
         end=end,
@@ -533,13 +511,11 @@ def write_report(
         flow_count=len(flows),
         out_of_order_iat_count=metrics["out_of_order_iat_count"],
         flags_plot=flags_html,
-        report_generated=report_generated,
     )
-    (output_dir / "report.html").write_text(page, encoding="utf-8")
+    return page
 
 
-def analyze(capture_path, output_dir, bin_seconds):
-    output_dir.mkdir(parents=True, exist_ok=True)
+def analyze(capture_path, bin_seconds):
     protocols = defaultdict(lambda: {"packets": 0, "captured_bytes": 0})
     flows = {}
     buckets = defaultdict(lambda: [0, 0])
@@ -712,26 +688,225 @@ def analyze(capture_path, output_dir, bin_seconds):
         "rtt": rtt_stats,
         "out_of_order_iat_count": out_of_order_iat_count,
     }
-    write_report(
-        output_dir,
-        capture_path,
-        bin_seconds,
-        summary,
-        flow_rows,
-        plot_buckets,
-        sizes,
-        metrics,
-        latency_bins,
-        tcp_flags,
+    return {
+        "capture_path": capture_path,
+        "summary": summary,
+        "flows": flow_rows,
+        "buckets": plot_buckets,
+        "sizes": sizes,
+        "metrics": metrics,
+        "latency_bins": latency_bins,
+        "flags": tcp_flags,
+    }
+
+
+def write_report(output_dir, input_dir, entries):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    tab_buttons = []
+    capture_panels = []
+
+    for index, entry in enumerate(entries):
+        capture_path = entry["path"]
+        tab_id = "capture-tab-{}".format(index)
+        panel_id = "capture-panel-{}".format(index)
+        selected = index == 0
+        selected_text = "true" if selected else "false"
+        tabindex = "0" if selected else "-1"
+        active = selected
+        tab_buttons.append(
+            '<button class="capture-tab" id="{}" type="button" role="tab" '
+            'aria-controls="{}" aria-selected="{}" tabindex="{}">{}</button>'.format(
+                tab_id,
+                panel_id,
+                selected_text,
+                tabindex,
+                html.escape(capture_path.name),
+            )
+        )
+
+        result = entry["analysis"]
+        if result is None:
+            hidden_attribute = "" if selected else " hidden"
+            capture_panels.append(
+                '<section id="{}" class="capture-panel" role="tabpanel" '
+                'aria-labelledby="{}" tabindex="0"{}>'
+                "<h2>{}</h2><p class=\"analysis-error\">Could not analyze this capture: {}</p>"
+                "</section>".format(
+                    panel_id,
+                    tab_id,
+                    hidden_attribute,
+                    html.escape(capture_path.name),
+                    html.escape(entry["error"]),
+                )
+            )
+            continue
+
+        capture_panels.append(
+            render_capture_section(
+                result["capture_path"],
+                result["summary"]["time_bin_seconds"],
+                result["summary"],
+                result["flows"],
+                result["buckets"],
+                result["sizes"],
+                result["metrics"],
+                result["latency_bins"],
+                result["flags"],
+                panel_id,
+                tab_id,
+                active,
+            )
+        )
+
+    failed_count = sum(1 for entry in entries if entry["analysis"] is None)
+    failure_note = ""
+    if failed_count:
+        failure_note = (
+            '<p class="failure-note">{} capture(s) could not be analyzed. '
+            "Select the corresponding tab for details.</p>".format(failed_count)
+        )
+
+    report_generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    page = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Network Traffic Report</title>
+  <style>
+    body {{ font: 16px/1.5 system-ui, sans-serif; max-width: 1200px; margin: 2rem auto; padding: 0 1rem; color: #202124; }}
+    h1, h2 {{ line-height: 1.2; }}
+    .cards {{ display: flex; flex-wrap: wrap; gap: 1rem; }}
+    .card {{ background: #f3f6fa; border-radius: 8px; padding: 1rem; min-width: 180px; }}
+    .card strong {{ display: block; font-size: 1.35rem; }}
+    table {{ border-collapse: collapse; width: 100%; }}
+    th, td {{ border-bottom: 1px solid #ddd; padding: .5rem; text-align: left; }}
+    .plot {{ margin: 1.5rem 0 2.5rem; }}
+    .explanation {{ color: #4b5563; margin-top: -.5rem; }}
+    .table-wrap {{ overflow-x: auto; margin: 1rem 0 2rem; }}
+    .flow-table {{ border-collapse: separate; border-spacing: 0; }}
+    .flow-table th {{ background: #edf2f7; position: sticky; top: 0; }}
+    .flow-table tbody tr:nth-child(even) {{ background: #f7f9fc; }}
+    .flow-table td:first-child {{ min-width: 260px; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }}
+    .flow-table-compact {{ min-width: 980px; font-size: .92rem; }}
+    .flow-table-full {{ min-width: 1450px; font-size: .88rem; }}
+    details {{ margin: 1rem 0 2rem; }}
+    summary {{ cursor: pointer; font-weight: 600; padding: .75rem; background: #f3f6fa; border-radius: 6px; }}
+    .tabs {{ position: sticky; top: 0; z-index: 1000; display: flex; gap: .5rem; overflow-x: auto; border-bottom: 1px solid #ccd3dc; margin: 1.5rem 0; padding: .5rem 0 0; background: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .08); }}
+    .capture-tab {{ border: 0; border-bottom: 3px solid transparent; background: #f3f6fa; padding: .75rem 1rem; cursor: pointer; white-space: nowrap; font: inherit; }}
+    .capture-tab[aria-selected="true"] {{ border-bottom-color: #2563eb; background: #e8f0fe; font-weight: 600; }}
+    .capture-panel[hidden] {{ display: none; }}
+    .analysis-error, .failure-note {{ color: #9b1c1c; background: #fff1f0; border-left: 4px solid #c53030; padding: .75rem 1rem; }}
+    footer {{ border-top: 1px solid #ddd; margin-top: 3rem; padding: 1rem 0; color: #555; }}
+  </style>
+  <script>{plotly_library}</script>
+</head>
+<body>
+  <h1>Network Traffic Report</h1>
+  <p>Capture folder: <strong>{folder_name}</strong>. Select a tab to view its summary.</p>
+  {failure_note}
+  <div class="tabs" role="tablist" aria-label="Capture reports">{tab_buttons}</div>
+  {capture_panels}
+  <footer>
+    <p>This report was autogenerated by a network analyzer made by Vivien MOTTA, Theo METOIS, Maxime HOWILLER, and Clovis NOE.</p>
+    <p>Generated at {report_generated} UTC.</p>
+  </footer>
+  <script>
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    function activateTab(tab, preserveScroll=true) {{
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
+      tabs.forEach((item) => {{
+        const selected = item === tab;
+        item.setAttribute("aria-selected", selected ? "true" : "false");
+        item.setAttribute("tabindex", selected ? "0" : "-1");
+        document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+      }});
+      const panel = document.getElementById(tab.getAttribute("aria-controls"));
+      panel.querySelectorAll(".js-plotly-plot").forEach((plot) => Plotly.Plots.resize(plot));
+      if (preserveScroll) {{
+        requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
+      }}
+    }}
+    function timestampInUtc(value) {{
+      if (typeof value === "number") return value;
+      const text = String(value);
+      const hasTimezone = /(?:Z|[+-]\\d{{2}}:\\d{{2}})$/i.test(text);
+      return Date.parse(hasTimezone ? text : text.replace(" ", "T") + "Z");
+    }}
+    function rescaleTrafficYAxis(plot) {{
+      const range = plot._fullLayout && plot._fullLayout.xaxis.range;
+      if (!range || !Number.isFinite(timestampInUtc(range[0])) ||
+          !Number.isFinite(timestampInUtc(range[1]))) return;
+      const start = timestampInUtc(range[0]);
+      const end = timestampInUtc(range[1]);
+      const update = {{}};
+      plot.data.forEach((trace) => {{
+        const axis = trace.yaxis === "y2" ? "yaxis2" : "yaxis";
+        let maximum = 0;
+        trace.x.forEach((timestamp, index) => {{
+          const time = timestampInUtc(timestamp);
+          const value = Number(trace.y[index]);
+          if (time >= start && time <= end && Number.isFinite(value)) {{
+            maximum = Math.max(maximum, value);
+          }}
+        }});
+        update[axis + ".autorange"] = false;
+        update[axis + ".range"] = [0, maximum > 0 ? maximum * 1.05 : 1];
+      }});
+      Plotly.relayout(plot, update);
+    }}
+    function enableTrafficYAxisScaling(plot) {{
+      plot.on("plotly_relayout", (event) => {{
+        if (event["xaxis.autorange"] === true) {{
+          Plotly.relayout(plot, {{"yaxis.autorange": true, "yaxis2.autorange": true}});
+          return;
+        }}
+        if (Object.prototype.hasOwnProperty.call(event, "xaxis.range") ||
+            Object.prototype.hasOwnProperty.call(event, "xaxis.range[0]") ||
+            Object.prototype.hasOwnProperty.call(event, "xaxis.range[1]")) {{
+          rescaleTrafficYAxis(plot);
+        }}
+      }});
+    }}
+    document.querySelectorAll('[id$="-traffic-over-time"]').forEach(enableTrafficYAxisScaling);
+    tabs.forEach((tab, index) => {{
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (event) => {{
+        let nextIndex = index;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        tabs[nextIndex].focus();
+        activateTab(tabs[nextIndex]);
+      }});
+    }});
+    if (tabs.length) activateTab(tabs[0], false);
+  </script>
+</body>
+</html>""".format(
+        plotly_library=get_plotlyjs(),
+        folder_name=html.escape(input_dir.name or str(input_dir)),
+        failure_note=failure_note,
+        tab_buttons="".join(tab_buttons),
+        capture_panels="".join(capture_panels),
+        report_generated=report_generated,
     )
-    return packet_count
+    (output_dir / "report.html").write_text(page, encoding="utf-8")
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Create an HTML network traffic summary from a PCAP/PCAPNG capture."
+        description="Create one tabbed HTML report from PCAP/PCAPNG files in a folder."
     )
-    parser.add_argument("capture", type=Path, help="Path to a .pcap or .pcapng capture")
+    parser.add_argument(
+        "input_folder",
+        type=Path,
+        help="Folder containing .pcap and/or .pcapng files (not searched recursively)",
+    )
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -749,22 +924,62 @@ def parse_args():
 
 def main():
     args = parse_args()
-    if not args.capture.is_file():
-        print("Capture file does not exist: {}".format(args.capture), file=sys.stderr)
+    if not args.input_folder.is_dir():
+        print("Input folder does not exist: {}".format(args.input_folder), file=sys.stderr)
         return 2
     if not math.isfinite(args.bin_seconds) or args.bin_seconds <= 0:
         print("--bin-seconds must be a positive finite number.", file=sys.stderr)
         return 2
 
     try:
-        count = analyze(args.capture, args.output_dir, args.bin_seconds)
-    except (OSError, ValueError, Scapy_Exception) as error:
-        print("Could not analyze capture: {}".format(error), file=sys.stderr)
+        capture_paths = sorted(
+            (
+                path
+                for path in args.input_folder.iterdir()
+                if path.is_file() and path.suffix.lower() in {".pcap", ".pcapng"}
+            ),
+            key=lambda path: path.name.casefold(),
+        )
+    except OSError as error:
+        print("Could not read input folder: {}".format(error), file=sys.stderr)
         return 1
 
-    print("Analyzed {:,} packets.".format(count))
+    if not capture_paths:
+        print("No .pcap or .pcapng files found in {}".format(args.input_folder), file=sys.stderr)
+        return 2
+
+    entries = []
+    for capture_path in capture_paths:
+        try:
+            result = analyze(capture_path, args.bin_seconds)
+        except (OSError, ValueError, Scapy_Exception) as error:
+            print(
+                "Could not analyze {}: {}".format(capture_path.name, error),
+                file=sys.stderr,
+            )
+            entries.append(
+                {"path": capture_path, "analysis": None, "error": str(error)}
+            )
+        else:
+            entries.append(
+                {"path": capture_path, "analysis": result, "error": None}
+            )
+
+    try:
+        write_report(args.output_dir, args.input_folder, entries)
+    except OSError as error:
+        print("Could not write HTML report: {}".format(error), file=sys.stderr)
+        return 1
+
+    successful_count = sum(1 for entry in entries if entry["analysis"] is not None)
+    print(
+        "Analyzed {:,} of {:,} capture(s).".format(
+            successful_count,
+            len(entries),
+        )
+    )
     print("Report: {}".format(args.output_dir / "report.html"))
-    return 0
+    return 1 if successful_count < len(entries) else 0
 
 
 if __name__ == "__main__":
