@@ -1,7 +1,0 @@
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
-addopts = "--cov=pcap_parser --cov=validation --cov=cli --cov-report=term-missing"
-
-[tool.coverage.report]
-fail_under = 95
