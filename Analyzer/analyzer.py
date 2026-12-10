@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from bisect import bisect_left
 from pathlib import Path
 from typing import Any
 
@@ -93,7 +94,7 @@ def analyze_packets(
         for flow in flows
         if flow["duration"] > 0
     ]
-    global_iat = packets["timestamp"].diff().dropna()
+    global_iat = packets["timestamp"].diff().dropna().round(6)
     flow_iat = _flow_inter_arrivals(packets)
     handshake_rtt = _handshake_rtts(packets)
     data_ack_rtt = _data_ack_rtts(packets)
@@ -282,6 +283,7 @@ def _flow_inter_arrivals(packets: pd.DataFrame) -> pd.Series:
         packets.groupby(list(FLOW_KEY_COLUMNS), dropna=False, sort=False)["timestamp"]
         .diff()
         .dropna()
+        .round(6)
     )
 
 
@@ -315,32 +317,24 @@ def _rtt_result(samples: list[float]) -> dict[str, Any]:
 
 def _handshake_rtts(packets: pd.DataFrame) -> dict[str, Any]:
     tcp = _tcp_packets(packets)
-    rows = tcp.to_dict(orient="records")
     syns: dict[tuple[tuple[Any, ...], int], dict[str, Any]] = {}
-    syn_acks = []
-    for row in rows:
+    syn_acks: dict[tuple[tuple[Any, ...], int], list[float]] = {}
+    for row in tcp.to_dict(orient="records"):
         flags = _flags(row)
         if "S" not in flags or pd.isna(row["seq"]):
             continue
         if "A" not in flags:
             syns.setdefault((_direction_key(row), int(row["seq"])), row)
         elif not pd.isna(row["ack"]):
-            syn_acks.append(row)
+            key = (_reverse_key(row), int(row["ack"]) % TCP_SEQUENCE_MODULUS)
+            syn_acks.setdefault(key, []).append(float(row["timestamp"]))
 
     samples = []
     for (direction, sequence), syn in syns.items():
-        expected_ack = (sequence + 1) % TCP_SEQUENCE_MODULUS
-        candidates = [
-            row for row in syn_acks
-            if _reverse_key(row) == direction
-            and int(row["ack"]) % TCP_SEQUENCE_MODULUS == expected_ack
-            and float(row["timestamp"]) >= float(syn["timestamp"])
-        ]
-        if candidates:
-            first = min(candidates, key=lambda row: float(row["timestamp"]))
-            samples.append(
-                (float(first["timestamp"]) - float(syn["timestamp"])) * 1000
-            )
+        times = syn_acks.get((direction, (sequence + 1) % TCP_SEQUENCE_MODULUS), [])
+        index = bisect_left(times, float(syn["timestamp"]))  # packets are sorted by time
+        if index < len(times):
+            samples.append((times[index] - float(syn["timestamp"])) * 1000)
     return _rtt_result(samples)
 
 
@@ -352,33 +346,24 @@ def _ack_covers(ack: int, sequence_end: int) -> bool:
 def _data_ack_rtts(packets: pd.DataFrame) -> dict[str, Any]:
     tcp = _tcp_packets(packets)
     rows = tcp.to_dict(orient="records")
-    acknowledgments = [
-        row for row in rows
-        if "A" in _flags(row) and not pd.isna(row["ack"])
-    ]
+    acknowledgments: dict[tuple[Any, ...], tuple[list[float], list[int]]] = {}
+    for row in rows:
+        if "A" in _flags(row) and not pd.isna(row["ack"]):
+            times, acks = acknowledgments.setdefault(_direction_key(row), ([], []))
+            times.append(float(row["timestamp"]))
+            acks.append(int(row["ack"]) % TCP_SEQUENCE_MODULUS)
     samples = []
     for segment in rows:
         payload_length = segment["payload_len"]
-        if (
-            pd.isna(payload_length)
-            or payload_length <= 0
-            or pd.isna(segment["seq"])
-        ):
+        if pd.isna(payload_length) or payload_length <= 0 or pd.isna(segment["seq"]):
             continue
-        sequence_end = (
-            int(segment["seq"]) + int(payload_length)
-        ) % TCP_SEQUENCE_MODULUS
-        candidates = [
-            row for row in acknowledgments
-            if _reverse_key(row) == _direction_key(segment)
-            and float(row["timestamp"]) >= float(segment["timestamp"])
-            and _ack_covers(int(row["ack"]) % TCP_SEQUENCE_MODULUS, sequence_end)
-        ]
-        if candidates:
-            first = min(candidates, key=lambda row: float(row["timestamp"]))
-            samples.append(
-                (float(first["timestamp"]) - float(segment["timestamp"])) * 1000
-            )
+        times, acks = acknowledgments.get(_reverse_key(segment), ([], []))
+        sequence_end = (int(segment["seq"]) + int(payload_length)) % TCP_SEQUENCE_MODULUS
+        timestamp = float(segment["timestamp"])
+        for index in range(bisect_left(times, timestamp), len(times)):
+            if _ack_covers(acks[index], sequence_end):
+                samples.append((times[index] - timestamp) * 1000)
+                break
     return _rtt_result(samples)
 
 
