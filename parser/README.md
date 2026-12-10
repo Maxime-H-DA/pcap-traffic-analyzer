@@ -9,9 +9,10 @@ The parser reads a pcap or pcapng capture. It writes the packet CSV used by the 
 - A field is filled only when its bytes are in the capture. Tshark follows the same rule.
 - The output matches tshark on 21 kinds of packets. This covers TCP, UDP, ICMP, IPv6 with extension headers, fragments, tunnels, ARP and VLAN.
 - It also matches on 10 snap lengths from 20 to 96 bytes and on 4 link types (Ethernet, Linux SLL, SLL2 and raw IP).
-- On the team test trace the result is identical to tshark for all 1033 packets. It gives 190 flows.
+- On the two team test traces the result is identical to tshark for every packet (1 033 and 11 307 packets).
 - Flows are grouped by 5-tuple, one flow per direction. They are built in the same pass as the packets.
-- 166 pytest tests cover 100 % of the code. The test captures are built inside the tests, so the folder holds no binary file.
+- Flows match the tshark conversations on the full team trace (232 conversations). They also match on cuts of 96 to 512 bytes. At 64 bytes tshark drops 95 conversations because their TCP header is cut. The parser keeps all 232.
+- 194 pytest tests cover 100 % of the code. The test captures are built inside the tests, so the folder holds no binary file.
 - One million packets take about 210 MB of memory during the sort.
 
 ## How it works
@@ -107,6 +108,21 @@ To test a truncated capture, cut it first with `editcap -s 64 capture.pcap captu
 
 `compare` prints **identical** when both files match. Otherwise it prints how many rows differ in each column, with a few examples. It returns 0 only when the files match. Timestamps may differ by 1 µs at most.
 
+## Flow validation
+
+Flows are checked against the tshark conversation tables. Packets and bytes are compared in each direction, with the start and end of each conversation.
+
+<details>
+<summary>Commands</summary>
+
+```
+python -m validation.compare_flows capture.pcap
+```
+
+</details>
+
+It prints **identical**, or the conversations and fields that differ.
+
 ## Tests
 
 <details>
@@ -125,6 +141,8 @@ The coverage report is printed after the tests. The run fails below 95 %. The te
 - There is one flow per direction and no timeout. A 5-tuple used again later counts as the same flow.
 - The first fragment of a packet has its ports but no payload length. Later fragments have no transport fields. Tshark does the same without reassembly.
 - pcapng Simple Packet Blocks have no timestamp, so they are skipped.
+- Tshark counts the inner packet of an IP tunnel in its conversations. The parser counts the outer packet as OTHER.
+- When the TCP or UDP header is cut but the ports are captured, the packet stays in its flow. Tshark leaves it out of its conversations.
 
 ## Tools used
 
