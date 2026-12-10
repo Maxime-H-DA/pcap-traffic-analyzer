@@ -1,0 +1,1189 @@
+{
+  "capture_file": "testmieux_Pcap_Theo.pcap",
+  "capture_context": "The capture was recorded while a YouTube video was played, followed by a Discord message and then a WhatsApp message. This is context only; traffic is not segmented or attributed to these activities.",
+  "generated_at_utc": "2026-12-10T13:43:37+00:00",
+  "start_utc": "2026-11-26T09:27:02.201+00:00",
+  "end_utc": "2026-11-26T09:29:43.588+00:00",
+  "duration_seconds": 161.3870289325714,
+  "packet_count": 11307,
+  "captured_bytes": 46357166,
+  "average_captured_bytes_per_second": 287242.20469644025,
+  "time_bin_seconds": 1.0,
+  "protocols": {
+    "DNS": {
+      "packets": 545,
+      "captured_bytes": 65130
+    },
+    "UDP": {
+      "packets": 7489,
+      "captured_bytes": 44388058
+    },
+    "TCP": {
+      "packets": 3241,
+      "captured_bytes": 1901602
+    },
+    "IPv6": {
+      "packets": 22,
+      "captured_bytes": 1956
+    },
+    "ARP": {
+      "packets": 10,
+      "captured_bytes": 420
+    }
+  },
+  "tcp_flag_packet_counts": {
+    "ACK": 3156,
+    "PSH": 1382,
+    "FIN": 182,
+    "RST": 29,
+    "SYN": 172
+  },
+  "top_flows": [
+    {
+      "flow": "UDP IPv6 [2a02:8400:0:15b::d]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:52292",
+      "transport": "UDP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2a02:8400:0:15b::d]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:52292",
+      "packets": 4252,
+      "captured_bytes": 37167935,
+      "start_utc": "2026-11-26T09:28:41.824+00:00",
+      "end_utc": "2026-11-26T09:29:33.916+00:00",
+      "duration_seconds": 52.091922998428345
+    },
+    {
+      "flow": "UDP IPv6 [2001:4860:482b:400::]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:52286",
+      "transport": "UDP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2001:4860:482b:400::]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:52286",
+      "packets": 972,
+      "captured_bytes": 3125562,
+      "start_utc": "2026-11-26T09:28:33.560+00:00",
+      "end_utc": "2026-11-26T09:29:34.081+00:00",
+      "duration_seconds": 60.5207040309906
+    },
+    {
+      "flow": "UDP IPv6 [2001:4860:4829:7700::]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:50980",
+      "transport": "UDP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2001:4860:4829:7700::]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:50980",
+      "packets": 950,
+      "captured_bytes": 2082859,
+      "start_utc": "2026-11-26T09:27:11.880+00:00",
+      "end_utc": "2026-11-26T09:27:21.779+00:00",
+      "duration_seconds": 9.899632930755615
+    },
+    {
+      "flow": "UDP IPv6 [2001:4860:4827:7800::]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:50989",
+      "transport": "UDP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2001:4860:4827:7800::]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:50989",
+      "packets": 199,
+      "captured_bytes": 672301,
+      "start_utc": "2026-11-26T09:27:14.319+00:00",
+      "end_utc": "2026-11-26T09:27:21.306+00:00",
+      "duration_seconds": 6.986513137817383
+    },
+    {
+      "flow": "UDP IPv6 [2001:4860:4822:600::]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:52288",
+      "transport": "UDP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2001:4860:4822:600::]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:52288",
+      "packets": 193,
+      "captured_bytes": 585749,
+      "start_utc": "2026-11-26T09:28:35.963+00:00",
+      "end_utc": "2026-11-26T09:28:49.691+00:00",
+      "duration_seconds": 13.728379964828491
+    },
+    {
+      "flow": "TCP IPv6 [2001:4860:482b:400::]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:50389",
+      "transport": "TCP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2001:4860:482b:400::]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:50389",
+      "packets": 256,
+      "captured_bytes": 318282,
+      "start_utc": "2026-11-26T09:28:33.200+00:00",
+      "end_utc": "2026-11-26T09:28:34.933+00:00",
+      "duration_seconds": 1.7325050830841064
+    },
+    {
+      "flow": "TCP IPv6 [2a02:26f0:9400::5f65:86a1]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:59902",
+      "transport": "TCP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2a02:26f0:9400::5f65:86a1]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:59902",
+      "packets": 117,
+      "captured_bytes": 259970,
+      "start_utc": "2026-11-26T09:28:57.273+00:00",
+      "end_utc": "2026-11-26T09:29:01.196+00:00",
+      "duration_seconds": 3.923041820526123
+    },
+    {
+      "flow": "TCP IPv6 [2a02:26f0:680:c7::17de:fa16]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:65215",
+      "transport": "TCP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2a02:26f0:680:c7::17de:fa16]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:65215",
+      "packets": 106,
+      "captured_bytes": 193075,
+      "start_utc": "2026-11-26T09:28:57.276+00:00",
+      "end_utc": "2026-11-26T09:29:01.024+00:00",
+      "duration_seconds": 3.747671127319336
+    },
+    {
+      "flow": "UDP IPv6 [2001:4860:4828:400::]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:50988",
+      "transport": "UDP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2001:4860:4828:400::]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:50988",
+      "packets": 116,
+      "captured_bytes": 119835,
+      "start_utc": "2026-11-26T09:27:14.295+00:00",
+      "end_utc": "2026-11-26T09:27:52.057+00:00",
+      "duration_seconds": 37.76218795776367
+    },
+    {
+      "flow": "TCP IPv6 [2603:1061:14:176::1]:443 <-> [2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:49231",
+      "transport": "TCP",
+      "address_type": "IPv6",
+      "endpoint_a": "[2603:1061:14:176::1]:443",
+      "endpoint_b": "[2a02:8440:b506:9602:7489:b14c:c54c:9ca8]:49231",
+      "packets": 57,
+      "captured_bytes": 100787,
+      "start_utc": "2026-11-26T09:29:04.567+00:00",
+      "end_utc": "2026-11-26T09:29:04.751+00:00",
+      "duration_seconds": 0.18404793739318848
+    }
+  ],
+  "traffic_over_time": [
+    {
+      "bin_start_utc": "2026-11-26T09:27:02.000+00:00",
+      "captured_bytes": 575,
+      "packets": 5,
+      "captured_bytes_per_second": 575.0,
+      "packets_per_second": 5.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:04.000+00:00",
+      "captured_bytes": 1058,
+      "packets": 11,
+      "captured_bytes_per_second": 1058.0,
+      "packets_per_second": 11.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:05.000+00:00",
+      "captured_bytes": 1113,
+      "packets": 12,
+      "captured_bytes_per_second": 1113.0,
+      "packets_per_second": 12.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:06.000+00:00",
+      "captured_bytes": 1773,
+      "packets": 11,
+      "captured_bytes_per_second": 1773.0,
+      "packets_per_second": 11.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:07.000+00:00",
+      "captured_bytes": 566,
+      "packets": 6,
+      "captured_bytes_per_second": 566.0,
+      "packets_per_second": 6.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:08.000+00:00",
+      "captured_bytes": 984,
+      "packets": 11,
+      "captured_bytes_per_second": 984.0,
+      "packets_per_second": 11.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:09.000+00:00",
+      "captured_bytes": 9441,
+      "packets": 38,
+      "captured_bytes_per_second": 9441.0,
+      "packets_per_second": 38.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:10.000+00:00",
+      "captured_bytes": 23198,
+      "packets": 63,
+      "captured_bytes_per_second": 23198.0,
+      "packets_per_second": 63.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:11.000+00:00",
+      "captured_bytes": 31713,
+      "packets": 56,
+      "captured_bytes_per_second": 31713.0,
+      "packets_per_second": 56.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:12.000+00:00",
+      "captured_bytes": 353972,
+      "packets": 291,
+      "captured_bytes_per_second": 353972.0,
+      "packets_per_second": 291.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:13.000+00:00",
+      "captured_bytes": 804235,
+      "packets": 428,
+      "captured_bytes_per_second": 804235.0,
+      "packets_per_second": 428.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:14.000+00:00",
+      "captured_bytes": 584516,
+      "packets": 329,
+      "captured_bytes_per_second": 584516.0,
+      "packets_per_second": 329.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:15.000+00:00",
+      "captured_bytes": 291989,
+      "packets": 167,
+      "captured_bytes_per_second": 291989.0,
+      "packets_per_second": 167.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:16.000+00:00",
+      "captured_bytes": 404740,
+      "packets": 245,
+      "captured_bytes_per_second": 404740.0,
+      "packets_per_second": 245.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:17.000+00:00",
+      "captured_bytes": 88861,
+      "packets": 206,
+      "captured_bytes_per_second": 88861.0,
+      "packets_per_second": 206.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:18.000+00:00",
+      "captured_bytes": 6400,
+      "packets": 31,
+      "captured_bytes_per_second": 6400.0,
+      "packets_per_second": 31.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:19.000+00:00",
+      "captured_bytes": 141554,
+      "packets": 105,
+      "captured_bytes_per_second": 141554.0,
+      "packets_per_second": 105.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:20.000+00:00",
+      "captured_bytes": 315401,
+      "packets": 227,
+      "captured_bytes_per_second": 315401.0,
+      "packets_per_second": 227.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:21.000+00:00",
+      "captured_bytes": 446932,
+      "packets": 351,
+      "captured_bytes_per_second": 446932.0,
+      "packets_per_second": 351.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:22.000+00:00",
+      "captured_bytes": 17400,
+      "packets": 40,
+      "captured_bytes_per_second": 17400.0,
+      "packets_per_second": 40.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:23.000+00:00",
+      "captured_bytes": 3264,
+      "packets": 12,
+      "captured_bytes_per_second": 3264.0,
+      "packets_per_second": 12.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:24.000+00:00",
+      "captured_bytes": 11390,
+      "packets": 51,
+      "captured_bytes_per_second": 11390.0,
+      "packets_per_second": 51.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:25.000+00:00",
+      "captured_bytes": 5651,
+      "packets": 18,
+      "captured_bytes_per_second": 5651.0,
+      "packets_per_second": 18.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:26.000+00:00",
+      "captured_bytes": 4302,
+      "packets": 26,
+      "captured_bytes_per_second": 4302.0,
+      "packets_per_second": 26.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:27.000+00:00",
+      "captured_bytes": 14638,
+      "packets": 31,
+      "captured_bytes_per_second": 14638.0,
+      "packets_per_second": 31.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:28.000+00:00",
+      "captured_bytes": 13608,
+      "packets": 31,
+      "captured_bytes_per_second": 13608.0,
+      "packets_per_second": 31.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:29.000+00:00",
+      "captured_bytes": 13352,
+      "packets": 41,
+      "captured_bytes_per_second": 13352.0,
+      "packets_per_second": 41.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:30.000+00:00",
+      "captured_bytes": 1119,
+      "packets": 12,
+      "captured_bytes_per_second": 1119.0,
+      "packets_per_second": 12.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:31.000+00:00",
+      "captured_bytes": 1350,
+      "packets": 3,
+      "captured_bytes_per_second": 1350.0,
+      "packets_per_second": 3.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:32.000+00:00",
+      "captured_bytes": 31810,
+      "packets": 74,
+      "captured_bytes_per_second": 31810.0,
+      "packets_per_second": 74.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:33.000+00:00",
+      "captured_bytes": 4635,
+      "packets": 12,
+      "captured_bytes_per_second": 4635.0,
+      "packets_per_second": 12.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:34.000+00:00",
+      "captured_bytes": 3255,
+      "packets": 15,
+      "captured_bytes_per_second": 3255.0,
+      "packets_per_second": 15.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:35.000+00:00",
+      "captured_bytes": 1521,
+      "packets": 5,
+      "captured_bytes_per_second": 1521.0,
+      "packets_per_second": 5.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:36.000+00:00",
+      "captured_bytes": 105,
+      "packets": 1,
+      "captured_bytes_per_second": 105.0,
+      "packets_per_second": 1.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:37.000+00:00",
+      "captured_bytes": 5625,
+      "packets": 12,
+      "captured_bytes_per_second": 5625.0,
+      "packets_per_second": 12.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:38.000+00:00",
+      "captured_bytes": 162,
+      "packets": 2,
+      "captured_bytes_per_second": 162.0,
+      "packets_per_second": 2.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:39.000+00:00",
+      "captured_bytes": 105,
+      "packets": 1,
+      "captured_bytes_per_second": 105.0,
+      "packets_per_second": 1.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:41.000+00:00",
+      "captured_bytes": 937,
+      "packets": 9,
+      "captured_bytes_per_second": 937.0,
+      "packets_per_second": 9.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:42.000+00:00",
+      "captured_bytes": 853,
+      "packets": 10,
+      "captured_bytes_per_second": 853.0,
+      "packets_per_second": 10.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:43.000+00:00",
+      "captured_bytes": 75,
+      "packets": 1,
+      "captured_bytes_per_second": 75.0,
+      "packets_per_second": 1.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:44.000+00:00",
+      "captured_bytes": 537,
+      "packets": 7,
+      "captured_bytes_per_second": 537.0,
+      "packets_per_second": 7.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:45.000+00:00",
+      "captured_bytes": 66,
+      "packets": 1,
+      "captured_bytes_per_second": 66.0,
+      "packets_per_second": 1.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:46.000+00:00",
+      "captured_bytes": 991,
+      "packets": 13,
+      "captured_bytes_per_second": 991.0,
+      "packets_per_second": 13.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:47.000+00:00",
+      "captured_bytes": 379,
+      "packets": 4,
+      "captured_bytes_per_second": 379.0,
+      "packets_per_second": 4.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:48.000+00:00",
+      "captured_bytes": 26875,
+      "packets": 45,
+      "captured_bytes_per_second": 26875.0,
+      "packets_per_second": 45.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:49.000+00:00",
+      "captured_bytes": 326,
+      "packets": 4,
+      "captured_bytes_per_second": 326.0,
+      "packets_per_second": 4.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:50.000+00:00",
+      "captured_bytes": 1079,
+      "packets": 11,
+      "captured_bytes_per_second": 1079.0,
+      "packets_per_second": 11.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:51.000+00:00",
+      "captured_bytes": 21260,
+      "packets": 58,
+      "captured_bytes_per_second": 21260.0,
+      "packets_per_second": 58.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:52.000+00:00",
+      "captured_bytes": 25435,
+      "packets": 79,
+      "captured_bytes_per_second": 25435.0,
+      "packets_per_second": 79.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:53.000+00:00",
+      "captured_bytes": 172,
+      "packets": 2,
+      "captured_bytes_per_second": 172.0,
+      "packets_per_second": 2.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:54.000+00:00",
+      "captured_bytes": 357,
+      "packets": 4,
+      "captured_bytes_per_second": 357.0,
+      "packets_per_second": 4.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:55.000+00:00",
+      "captured_bytes": 58272,
+      "packets": 134,
+      "captured_bytes_per_second": 58272.0,
+      "packets_per_second": 134.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:56.000+00:00",
+      "captured_bytes": 17622,
+      "packets": 30,
+      "captured_bytes_per_second": 17622.0,
+      "packets_per_second": 30.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:57.000+00:00",
+      "captured_bytes": 1598,
+      "packets": 6,
+      "captured_bytes_per_second": 1598.0,
+      "packets_per_second": 6.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:58.000+00:00",
+      "captured_bytes": 19100,
+      "packets": 39,
+      "captured_bytes_per_second": 19100.0,
+      "packets_per_second": 39.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:27:59.000+00:00",
+      "captured_bytes": 7662,
+      "packets": 21,
+      "captured_bytes_per_second": 7662.0,
+      "packets_per_second": 21.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:01.000+00:00",
+      "captured_bytes": 248,
+      "packets": 3,
+      "captured_bytes_per_second": 248.0,
+      "packets_per_second": 3.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:02.000+00:00",
+      "captured_bytes": 1342,
+      "packets": 13,
+      "captured_bytes_per_second": 1342.0,
+      "packets_per_second": 13.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:03.000+00:00",
+      "captured_bytes": 188,
+      "packets": 2,
+      "captured_bytes_per_second": 188.0,
+      "packets_per_second": 2.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:04.000+00:00",
+      "captured_bytes": 188,
+      "packets": 2,
+      "captured_bytes_per_second": 188.0,
+      "packets_per_second": 2.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:05.000+00:00",
+      "captured_bytes": 471,
+      "packets": 6,
+      "captured_bytes_per_second": 471.0,
+      "packets_per_second": 6.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:06.000+00:00",
+      "captured_bytes": 364,
+      "packets": 3,
+      "captured_bytes_per_second": 364.0,
+      "packets_per_second": 3.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:07.000+00:00",
+      "captured_bytes": 432,
+      "packets": 8,
+      "captured_bytes_per_second": 432.0,
+      "packets_per_second": 8.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:09.000+00:00",
+      "captured_bytes": 147,
+      "packets": 1,
+      "captured_bytes_per_second": 147.0,
+      "packets_per_second": 1.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:10.000+00:00",
+      "captured_bytes": 1648,
+      "packets": 10,
+      "captured_bytes_per_second": 1648.0,
+      "packets_per_second": 10.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:11.000+00:00",
+      "captured_bytes": 1107,
+      "packets": 11,
+      "captured_bytes_per_second": 1107.0,
+      "packets_per_second": 11.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:12.000+00:00",
+      "captured_bytes": 696,
+      "packets": 8,
+      "captured_bytes_per_second": 696.0,
+      "packets_per_second": 8.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:13.000+00:00",
+      "captured_bytes": 235,
+      "packets": 3,
+      "captured_bytes_per_second": 235.0,
+      "packets_per_second": 3.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:14.000+00:00",
+      "captured_bytes": 161,
+      "packets": 2,
+      "captured_bytes_per_second": 161.0,
+      "packets_per_second": 2.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:16.000+00:00",
+      "captured_bytes": 1183,
+      "packets": 12,
+      "captured_bytes_per_second": 1183.0,
+      "packets_per_second": 12.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:17.000+00:00",
+      "captured_bytes": 707,
+      "packets": 7,
+      "captured_bytes_per_second": 707.0,
+      "packets_per_second": 7.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:18.000+00:00",
+      "captured_bytes": 290,
+      "packets": 4,
+      "captured_bytes_per_second": 290.0,
+      "packets_per_second": 4.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:19.000+00:00",
+      "captured_bytes": 718,
+      "packets": 6,
+      "captured_bytes_per_second": 718.0,
+      "packets_per_second": 6.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:20.000+00:00",
+      "captured_bytes": 639,
+      "packets": 5,
+      "captured_bytes_per_second": 639.0,
+      "packets_per_second": 5.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:21.000+00:00",
+      "captured_bytes": 1352,
+      "packets": 13,
+      "captured_bytes_per_second": 1352.0,
+      "packets_per_second": 13.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:22.000+00:00",
+      "captured_bytes": 1478,
+      "packets": 14,
+      "captured_bytes_per_second": 1478.0,
+      "packets_per_second": 14.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:26.000+00:00",
+      "captured_bytes": 296,
+      "packets": 4,
+      "captured_bytes_per_second": 296.0,
+      "packets_per_second": 4.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:29.000+00:00",
+      "captured_bytes": 736,
+      "packets": 9,
+      "captured_bytes_per_second": 736.0,
+      "packets_per_second": 9.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:31.000+00:00",
+      "captured_bytes": 1279,
+      "packets": 13,
+      "captured_bytes_per_second": 1279.0,
+      "packets_per_second": 13.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:32.000+00:00",
+      "captured_bytes": 600,
+      "packets": 6,
+      "captured_bytes_per_second": 600.0,
+      "packets_per_second": 6.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:33.000+00:00",
+      "captured_bytes": 95011,
+      "packets": 103,
+      "captured_bytes_per_second": 95011.0,
+      "packets_per_second": 103.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:34.000+00:00",
+      "captured_bytes": 332710,
+      "packets": 262,
+      "captured_bytes_per_second": 332710.0,
+      "packets_per_second": 262.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:35.000+00:00",
+      "captured_bytes": 252251,
+      "packets": 176,
+      "captured_bytes_per_second": 252251.0,
+      "packets_per_second": 176.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:36.000+00:00",
+      "captured_bytes": 2458977,
+      "packets": 514,
+      "captured_bytes_per_second": 2458977.0,
+      "packets_per_second": 514.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:37.000+00:00",
+      "captured_bytes": 17110,
+      "packets": 29,
+      "captured_bytes_per_second": 17110.0,
+      "packets_per_second": 29.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:38.000+00:00",
+      "captured_bytes": 20703,
+      "packets": 44,
+      "captured_bytes_per_second": 20703.0,
+      "packets_per_second": 44.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:39.000+00:00",
+      "captured_bytes": 301411,
+      "packets": 289,
+      "captured_bytes_per_second": 301411.0,
+      "packets_per_second": 289.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:40.000+00:00",
+      "captured_bytes": 49995,
+      "packets": 76,
+      "captured_bytes_per_second": 49995.0,
+      "packets_per_second": 76.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:41.000+00:00",
+      "captured_bytes": 114962,
+      "packets": 170,
+      "captured_bytes_per_second": 114962.0,
+      "packets_per_second": 170.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:42.000+00:00",
+      "captured_bytes": 4681036,
+      "packets": 611,
+      "captured_bytes_per_second": 4681036.0,
+      "packets_per_second": 611.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:43.000+00:00",
+      "captured_bytes": 8306,
+      "packets": 31,
+      "captured_bytes_per_second": 8306.0,
+      "packets_per_second": 31.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:44.000+00:00",
+      "captured_bytes": 431130,
+      "packets": 199,
+      "captured_bytes_per_second": 431130.0,
+      "packets_per_second": 199.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:45.000+00:00",
+      "captured_bytes": 79762,
+      "packets": 90,
+      "captured_bytes_per_second": 79762.0,
+      "packets_per_second": 90.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:46.000+00:00",
+      "captured_bytes": 18301,
+      "packets": 32,
+      "captured_bytes_per_second": 18301.0,
+      "packets_per_second": 32.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:47.000+00:00",
+      "captured_bytes": 4100955,
+      "packets": 500,
+      "captured_bytes_per_second": 4100955.0,
+      "packets_per_second": 500.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:48.000+00:00",
+      "captured_bytes": 28175,
+      "packets": 49,
+      "captured_bytes_per_second": 28175.0,
+      "packets_per_second": 49.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:49.000+00:00",
+      "captured_bytes": 6236,
+      "packets": 14,
+      "captured_bytes_per_second": 6236.0,
+      "packets_per_second": 14.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:50.000+00:00",
+      "captured_bytes": 210,
+      "packets": 2,
+      "captured_bytes_per_second": 210.0,
+      "packets_per_second": 2.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:51.000+00:00",
+      "captured_bytes": 1445,
+      "packets": 11,
+      "captured_bytes_per_second": 1445.0,
+      "packets_per_second": 11.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:52.000+00:00",
+      "captured_bytes": 882,
+      "packets": 9,
+      "captured_bytes_per_second": 882.0,
+      "packets_per_second": 9.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:53.000+00:00",
+      "captured_bytes": 247,
+      "packets": 3,
+      "captured_bytes_per_second": 247.0,
+      "packets_per_second": 3.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:54.000+00:00",
+      "captured_bytes": 546,
+      "packets": 6,
+      "captured_bytes_per_second": 546.0,
+      "packets_per_second": 6.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:55.000+00:00",
+      "captured_bytes": 317760,
+      "packets": 55,
+      "captured_bytes_per_second": 317760.0,
+      "packets_per_second": 55.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:56.000+00:00",
+      "captured_bytes": 4051548,
+      "packets": 567,
+      "captured_bytes_per_second": 4051548.0,
+      "packets_per_second": 567.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:57.000+00:00",
+      "captured_bytes": 145484,
+      "packets": 231,
+      "captured_bytes_per_second": 145484.0,
+      "packets_per_second": 231.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:58.000+00:00",
+      "captured_bytes": 100698,
+      "packets": 88,
+      "captured_bytes_per_second": 100698.0,
+      "packets_per_second": 88.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:28:59.000+00:00",
+      "captured_bytes": 23510,
+      "packets": 28,
+      "captured_bytes_per_second": 23510.0,
+      "packets_per_second": 28.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:00.000+00:00",
+      "captured_bytes": 2010034,
+      "packets": 350,
+      "captured_bytes_per_second": 2010034.0,
+      "packets_per_second": 350.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:01.000+00:00",
+      "captured_bytes": 1373889,
+      "packets": 163,
+      "captured_bytes_per_second": 1373889.0,
+      "packets_per_second": 163.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:02.000+00:00",
+      "captured_bytes": 359,
+      "packets": 4,
+      "captured_bytes_per_second": 359.0,
+      "packets_per_second": 4.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:03.000+00:00",
+      "captured_bytes": 2891,
+      "packets": 14,
+      "captured_bytes_per_second": 2891.0,
+      "packets_per_second": 14.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:04.000+00:00",
+      "captured_bytes": 101579,
+      "packets": 63,
+      "captured_bytes_per_second": 101579.0,
+      "packets_per_second": 63.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:05.000+00:00",
+      "captured_bytes": 55681,
+      "packets": 23,
+      "captured_bytes_per_second": 55681.0,
+      "packets_per_second": 23.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:06.000+00:00",
+      "captured_bytes": 2521597,
+      "packets": 312,
+      "captured_bytes_per_second": 2521597.0,
+      "packets_per_second": 312.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:07.000+00:00",
+      "captured_bytes": 3974,
+      "packets": 8,
+      "captured_bytes_per_second": 3974.0,
+      "packets_per_second": 8.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:08.000+00:00",
+      "captured_bytes": 6758,
+      "packets": 26,
+      "captured_bytes_per_second": 6758.0,
+      "packets_per_second": 26.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:10.000+00:00",
+      "captured_bytes": 4072,
+      "packets": 39,
+      "captured_bytes_per_second": 4072.0,
+      "packets_per_second": 39.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:11.000+00:00",
+      "captured_bytes": 718232,
+      "packets": 124,
+      "captured_bytes_per_second": 718232.0,
+      "packets_per_second": 124.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:12.000+00:00",
+      "captured_bytes": 3819768,
+      "packets": 492,
+      "captured_bytes_per_second": 3819768.0,
+      "packets_per_second": 492.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:13.000+00:00",
+      "captured_bytes": 5669,
+      "packets": 19,
+      "captured_bytes_per_second": 5669.0,
+      "packets_per_second": 19.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:14.000+00:00",
+      "captured_bytes": 161,
+      "packets": 2,
+      "captured_bytes_per_second": 161.0,
+      "packets_per_second": 2.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:15.000+00:00",
+      "captured_bytes": 1394,
+      "packets": 13,
+      "captured_bytes_per_second": 1394.0,
+      "packets_per_second": 13.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:16.000+00:00",
+      "captured_bytes": 6044,
+      "packets": 15,
+      "captured_bytes_per_second": 6044.0,
+      "packets_per_second": 15.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:17.000+00:00",
+      "captured_bytes": 2248237,
+      "packets": 205,
+      "captured_bytes_per_second": 2248237.0,
+      "packets_per_second": 205.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:18.000+00:00",
+      "captured_bytes": 1528,
+      "packets": 19,
+      "captured_bytes_per_second": 1528.0,
+      "packets_per_second": 19.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:19.000+00:00",
+      "captured_bytes": 176,
+      "packets": 2,
+      "captured_bytes_per_second": 176.0,
+      "packets_per_second": 2.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:20.000+00:00",
+      "captured_bytes": 950685,
+      "packets": 143,
+      "captured_bytes_per_second": 950685.0,
+      "packets_per_second": 143.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:21.000+00:00",
+      "captured_bytes": 1771035,
+      "packets": 222,
+      "captured_bytes_per_second": 1771035.0,
+      "packets_per_second": 222.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:22.000+00:00",
+      "captured_bytes": 742,
+      "packets": 10,
+      "captured_bytes_per_second": 742.0,
+      "packets_per_second": 10.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:23.000+00:00",
+      "captured_bytes": 38762,
+      "packets": 42,
+      "captured_bytes_per_second": 38762.0,
+      "packets_per_second": 42.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:24.000+00:00",
+      "captured_bytes": 9607,
+      "packets": 14,
+      "captured_bytes_per_second": 9607.0,
+      "packets_per_second": 14.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:25.000+00:00",
+      "captured_bytes": 17133,
+      "packets": 46,
+      "captured_bytes_per_second": 17133.0,
+      "packets_per_second": 46.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:26.000+00:00",
+      "captured_bytes": 3032343,
+      "packets": 325,
+      "captured_bytes_per_second": 3032343.0,
+      "packets_per_second": 325.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:27.000+00:00",
+      "captured_bytes": 2024326,
+      "packets": 191,
+      "captured_bytes_per_second": 2024326.0,
+      "packets_per_second": 191.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:30.000+00:00",
+      "captured_bytes": 4352,
+      "packets": 14,
+      "captured_bytes_per_second": 4352.0,
+      "packets_per_second": 14.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:31.000+00:00",
+      "captured_bytes": 21982,
+      "packets": 44,
+      "captured_bytes_per_second": 21982.0,
+      "packets_per_second": 44.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:32.000+00:00",
+      "captured_bytes": 7883,
+      "packets": 12,
+      "captured_bytes_per_second": 7883.0,
+      "packets_per_second": 12.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:33.000+00:00",
+      "captured_bytes": 4068055,
+      "packets": 432,
+      "captured_bytes_per_second": 4068055.0,
+      "packets_per_second": 432.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:34.000+00:00",
+      "captured_bytes": 17666,
+      "packets": 24,
+      "captured_bytes_per_second": 17666.0,
+      "packets_per_second": 24.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:36.000+00:00",
+      "captured_bytes": 364,
+      "packets": 3,
+      "captured_bytes_per_second": 364.0,
+      "packets_per_second": 3.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:37.000+00:00",
+      "captured_bytes": 172,
+      "packets": 2,
+      "captured_bytes_per_second": 172.0,
+      "packets_per_second": 2.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:38.000+00:00",
+      "captured_bytes": 18878,
+      "packets": 36,
+      "captured_bytes_per_second": 18878.0,
+      "packets_per_second": 36.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:39.000+00:00",
+      "captured_bytes": 8519,
+      "packets": 31,
+      "captured_bytes_per_second": 8519.0,
+      "packets_per_second": 31.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:42.000+00:00",
+      "captured_bytes": 604,
+      "packets": 8,
+      "captured_bytes_per_second": 604.0,
+      "packets_per_second": 8.0
+    },
+    {
+      "bin_start_utc": "2026-11-26T09:29:43.000+00:00",
+      "captured_bytes": 240,
+      "packets": 3,
+      "captured_bytes_per_second": 240.0,
+      "packets_per_second": 3.0
+    }
+  ],
+  "packet_size_distribution": {
+    "0-63": 219,
+    "64-127": 5581,
+    "128-255": 663,
+    "256-511": 282,
+    "512-1023": 414,
+    "1024-1517": 1241,
+    "1518+": 2907
+  }
+}
