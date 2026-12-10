@@ -1,8 +1,10 @@
 import argparse
 import html
 import math
+import os
 import sys
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -189,6 +191,22 @@ def flow_label(flow_key):
     return "{} {} {} <-> {}".format(transport, address_type, first_label, second_label)
 
 
+def is_group_mac(mac):
+    return bool(int(mac.split(":")[0], 16) & 1)
+
+
+def capture_host(mac_packets, mac_sources):
+    candidates = [
+        mac for mac, _ in mac_packets.most_common(4) if not is_group_mac(mac)
+    ][:2]
+    if not candidates:
+        return None
+    return min(
+        candidates,
+        key=lambda mac: (len(mac_sources[mac]) or math.inf, -mac_packets[mac]),
+    )
+
+
 def iso_timestamp(timestamp):
     return datetime.fromtimestamp(timestamp, timezone.utc).isoformat(timespec="milliseconds")
 
@@ -214,6 +232,7 @@ def render_capture_section(
     metrics,
     latency_bins,
     flags,
+    directions,
     panel_id,
     tab_id,
     active,
@@ -274,6 +293,32 @@ def render_capture_section(
         include_plotlyjs=False,
         div_id=traffic_plot_id,
     )
+
+    host = directions["host"]
+    if host:
+        download = [
+            directions["download"].get(index, 0) * 8 / bin_seconds / 1e6
+            for index, _ in bucket_rows
+        ]
+        upload = [
+            directions["upload"].get(index, 0) * 8 / bin_seconds / 1e6
+            for index, _ in bucket_rows
+        ]
+        direction_html = create_plot(
+            "Traffic by direction (capture host {})".format(host),
+            [
+                go.Scatter(x=times, y=download, name="Download (received by host)", mode="lines"),
+                go.Scatter(x=times, y=upload, name="Upload (sent by host)", mode="lines"),
+            ],
+            {
+                "xaxis": {"title": "UTC time (bin start)", "type": "date"},
+                "yaxis": {"title": "Mbit/s"},
+                "legend": {"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom"},
+            },
+            include_plotlyjs=False,
+        )
+    else:
+        direction_html = "<p>No Ethernet addresses in this capture, so traffic cannot be split by direction.</p>"
 
     top_flows = flows[:10]
     flow_html = create_plot(
@@ -441,6 +486,8 @@ def render_capture_section(
   <p class="explanation">Comparing both shares helps distinguish byte-heavy traffic from traffic that is frequent but lightweight.</p>
   <div class="plot">{traffic_plot}</div>
   <p class="explanation">Use the slider below the chart to select a time range; both throughput axes rescale to the selected interval. The chart helps locate bursts and quieter periods, but does not by itself prove congestion or packet loss.</p>
+  <div class="plot">{direction_plot}</div>
+  <p class="explanation">Download is the traffic received by the capture host and upload is the traffic it sent, in Mbit/s per bin. The capture host is the Ethernet address seen in the most packets with the fewest source IP addresses, which is normally the machine that ran the capture.</p>
   <div class="plot">{flow_plot}</div>
   <p class="explanation">The largest bidirectional flows identify conversations contributing most to observed traffic volume.</p>
   <div class="plot">{size_plot}</div>
@@ -500,6 +547,7 @@ def render_capture_section(
         protocol_packets_plot=protocol_packets_html,
         protocol_rows=protocol_rows,
         traffic_plot=traffic_html,
+        direction_plot=direction_html,
         flow_plot=flow_html,
         size_plot=size_html,
         metric_rows=metric_rows,
@@ -513,6 +561,170 @@ def render_capture_section(
         flags_plot=flags_html,
     )
     return page
+
+
+def share_bars(results, counts_key, labels):
+    bars = []
+    for result in results:
+        counts = result[counts_key] if counts_key == "sizes" else result["latency_bins"][counts_key]
+        total = sum(counts[label] for label in labels)
+        bars.append(
+            go.Bar(
+                x=labels,
+                y=[counts[label] / total * 100 if total else 0 for label in labels],
+                name=result["capture_path"].name,
+                hovertemplate="%{x}<br>%{y:.2f}%<extra>%{fullData.name}</extra>",
+            )
+        )
+    return bars
+
+
+def render_comparison_section(results, panel_id, tab_id):
+    names = [result["capture_path"].name for result in results]
+    rtt_html = create_plot(
+        "TCP handshake RTT per capture (one point per connection)",
+        [
+            go.Box(
+                x=[sample * 1000 for sample in result["rtt_samples"]],
+                name="{} ({} connections)".format(name, len(result["rtt_samples"])),
+                boxpoints="all",
+                jitter=0.5,
+                pointpos=0,
+                orientation="h",
+                hoveron="points",
+                fillcolor="rgba(0,0,0,0)",
+                line={"width": 0},
+                hovertemplate="%{x:.1f} ms<extra></extra>",
+            )
+            for name, result in zip(names, results)
+        ],
+        {
+            "xaxis": {
+                "title": "SYN to SYN/ACK time in ms (log scale)",
+                "type": "log",
+                "tickvals": [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000],
+                "ticktext": ["1", "2", "5", "10", "20", "50", "100", "200", "500", "1000", "2000", "5000"],
+            },
+            "yaxis": {"autorange": "reversed"},
+            "hovermode": "closest",
+            "showlegend": False,
+            "height": 120 + 90 * len(results),
+        },
+        include_plotlyjs=False,
+    )
+    size_labels = [label for _, _, label in SIZE_BINS]
+    size_html = create_plot(
+        "Packet-size distribution per capture",
+        share_bars(results, "sizes", size_labels),
+        {
+            "barmode": "group",
+            "xaxis_title": "Captured frame size in bytes",
+            "yaxis": {"title": "Share of packets", "ticksuffix": "%"},
+            "legend": {"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom"},
+        },
+        include_plotlyjs=False,
+    )
+    latency_labels = [label for _, _, label in LATENCY_BINS]
+    iat_html = create_plot(
+        "Per-flow inter-arrival time distribution per capture",
+        share_bars(results, "iat", latency_labels),
+        {
+            "barmode": "group",
+            "xaxis_title": "Time interval",
+            "yaxis": {"title": "Share of samples", "ticksuffix": "%"},
+            "legend": {"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom"},
+        },
+        include_plotlyjs=False,
+    )
+    return """<section id="{panel_id}" class="capture-panel" role="tabpanel"
+  aria-labelledby="{tab_id}" tabindex="0" hidden>
+  <h2>Comparison of all captures</h2>
+  <p>These charts put every capture of the folder side by side. Each capture keeps the same colour in every chart.</p>
+  <div class="plot">{rtt_plot}</div>
+  <p class="explanation">Each point is one TCP connection whose handshake is inside the capture. The box shows the median and the middle half of the values. QUIC and other UDP traffic has no handshake RTT.</p>
+  <div class="plot">{size_plot}</div>
+  <p class="explanation">Each capture is normalised to its own packet count, so captures of different sizes can be compared.</p>
+  <div class="plot">{iat_plot}</div>
+  <p class="explanation">Gaps are measured between consecutive packets of the same flow. A larger share of short gaps means packets arrive in tighter bursts.</p>
+</section>""".format(
+        panel_id=panel_id,
+        tab_id=tab_id,
+        rtt_plot=rtt_html,
+        size_plot=size_html,
+        iat_plot=iat_html,
+    )
+
+
+def active_phase_mean(values):
+    if not values or max(values) <= 0:
+        return 0.0
+    threshold = 0.1 * max(values)
+    active = [index for index, value in enumerate(values) if value > threshold]
+    window = values[active[0]:active[-1] + 1]
+    return sum(window) / len(window)
+
+
+def summary_values(result):
+    summary = result["summary"]
+    metrics = result["metrics"]
+    bin_seconds = summary["time_bin_seconds"]
+    keys = sorted(result["buckets"])
+    total = [result["buckets"][key][0] * 8 / bin_seconds / 1e6 for key in keys]
+    directions = result["directions"]
+    download = [directions["download"].get(key, 0) * 8 / bin_seconds / 1e6 for key in keys]
+    upload = [directions["upload"].get(key, 0) * 8 / bin_seconds / 1e6 for key in keys]
+    byte_total = summary["captured_bytes"]
+    protocols = summary["protocols"]
+    rtts = sorted(result["rtt_samples"])
+    duration = summary["duration_seconds"]
+
+    def byte_share(name):
+        return protocols.get(name, {"captured_bytes": 0})["captured_bytes"] / byte_total * 100
+
+    return [
+        ("Packets", "{:,}".format(summary["packet_count"])),
+        ("Captured bytes (MB)", "{:.1f}".format(byte_total / 1e6)),
+        ("Duration (s)", "{:.1f}".format(duration)),
+        ("Average rate (Mbit/s)", "{:.1f}".format(byte_total * 8 / duration / 1e6) if duration > 0 else "N/A"),
+        ("Peak rate in one bin (Mbit/s)", "{:.1f}".format(max(total))),
+        ("Flows", "{:,}".format(len(result["flows"]))),
+        ("Mean flow duration (s)", "{:.1f}".format(metrics["flow_duration"].mean)),
+        ("Bytes over UDP (%)", "{:.1f}".format(byte_share("UDP"))),
+        ("Bytes over TCP (%)", "{:.1f}".format(byte_share("TCP"))),
+        ("Mean packet size (bytes)", "{:.0f}".format(metrics["packet_size"].mean)),
+        ("TCP handshakes measured", "{:,}".format(len(rtts))),
+        ("Median handshake RTT (ms)", "{:.1f}".format(rtts[len(rtts) // 2] * 1000) if rtts else "N/A"),
+        ("Capture host", directions["host"] or "N/A"),
+        ("Mean download in active phase (Mbit/s)", "{:.1f}".format(active_phase_mean(download))),
+        ("Peak download (Mbit/s)", "{:.1f}".format(max(download))),
+        ("Mean upload in active phase (Mbit/s)", "{:.1f}".format(active_phase_mean(upload))),
+        ("Peak upload (Mbit/s)", "{:.1f}".format(max(upload))),
+    ]
+
+
+def render_summary_section(results, panel_id, tab_id):
+    columns = [summary_values(result) for result in results]
+    header = "".join(
+        "<th>{}</th>".format(html.escape(result["capture_path"].name)) for result in results
+    )
+    rows = "".join(
+        "<tr><th>{}</th>{}</tr>".format(
+            html.escape(label),
+            "".join("<td>{}</td>".format(html.escape(column[index][1])) for column in columns),
+        )
+        for index, (label, _) in enumerate(columns[0])
+    )
+    return """<section id="{panel_id}" class="capture-panel" role="tabpanel"
+  aria-labelledby="{tab_id}" tabindex="0" hidden>
+  <h2>Summary of all captures</h2>
+  <p>One column per capture, with the main figures of every tab in a single table.</p>
+  <div class="table-wrap">
+    <table><thead><tr><th>Metric</th>{header}</tr></thead>
+      <tbody>{rows}</tbody>
+    </table>
+  </div>
+  <p class="explanation">Rates count whole frames, headers included. The active phase of a direction goes from the first to the last bin above 10% of that direction's peak, so idle periods before and after a transfer are left out. The median RTT uses only TCP handshakes seen in the capture.</p>
+</section>""".format(panel_id=panel_id, tab_id=tab_id, header=header, rows=rows)
 
 
 def analyze(capture_path, bin_seconds):
@@ -530,6 +742,11 @@ def analyze(capture_path, bin_seconds):
         "rtt": Counter(),
     }
     pending_syns = {}
+    rtt_samples = []
+    sent_bytes = defaultdict(Counter)
+    received_bytes = defaultdict(Counter)
+    mac_packets = Counter()
+    mac_sources = defaultdict(set)
     out_of_order_iat_count = 0
     packet_count = 0
     captured_bytes = 0
@@ -589,6 +806,16 @@ def analyze(capture_path, bin_seconds):
             buckets[bucket][0] += packet_length
             buckets[bucket][1] += 1
 
+            if Ether in packet:
+                source_mac = packet[Ether].src
+                destination_mac = packet[Ether].dst
+                sent_bytes[source_mac][bucket] += packet_length
+                received_bytes[destination_mac][bucket] += packet_length
+                mac_packets[source_mac] += 1
+                mac_packets[destination_mac] += 1
+                if details["address_type"] in ("IPv4", "IPv6"):
+                    mac_sources[source_mac].add(details["source"])
+
             for minimum, maximum, label in SIZE_BINS:
                 if minimum <= packet_length <= maximum:
                     sizes[label] += 1
@@ -618,6 +845,7 @@ def analyze(capture_path, bin_seconds):
                         if rtt >= 0:
                             flow["rtt"].add(rtt)
                             rtt_stats.add(rtt)
+                            rtt_samples.append(rtt)
                             add_latency_bin(latency_bins["rtt"], rtt)
 
                 for flag, name in (
@@ -688,6 +916,12 @@ def analyze(capture_path, bin_seconds):
         "rtt": rtt_stats,
         "out_of_order_iat_count": out_of_order_iat_count,
     }
+    host = capture_host(mac_packets, mac_sources)
+    directions = {
+        "host": host,
+        "download": dict(received_bytes[host]) if host else {},
+        "upload": dict(sent_bytes[host]) if host else {},
+    }
     return {
         "capture_path": capture_path,
         "summary": summary,
@@ -697,6 +931,8 @@ def analyze(capture_path, bin_seconds):
         "metrics": metrics,
         "latency_bins": latency_bins,
         "flags": tcp_flags,
+        "directions": directions,
+        "rtt_samples": rtt_samples,
     }
 
 
@@ -752,11 +988,39 @@ def write_report(output_dir, input_dir, entries):
                 result["metrics"],
                 result["latency_bins"],
                 result["flags"],
+                result["directions"],
                 panel_id,
                 tab_id,
                 active,
             )
         )
+
+    results = [entry["analysis"] for entry in entries if entry["analysis"] is not None]
+    if len(results) > 1:
+        index = len(entries)
+        tab_id = "capture-tab-{}".format(index)
+        panel_id = "capture-panel-{}".format(index)
+        tab_buttons.append(
+            '<button class="capture-tab" id="{}" type="button" role="tab" '
+            'aria-controls="{}" aria-selected="false" tabindex="-1">Comparison</button>'.format(
+                tab_id,
+                panel_id,
+            )
+        )
+        capture_panels.append(render_comparison_section(results, panel_id, tab_id))
+
+    if results:
+        index = len(tab_buttons)
+        tab_id = "capture-tab-{}".format(index)
+        panel_id = "capture-panel-{}".format(index)
+        tab_buttons.append(
+            '<button class="capture-tab" id="{}" type="button" role="tab" '
+            'aria-controls="{}" aria-selected="false" tabindex="-1">Summary</button>'.format(
+                tab_id,
+                panel_id,
+            )
+        )
+        capture_panels.append(render_summary_section(results, panel_id, tab_id))
 
     failed_count = sum(1 for entry in entries if entry["analysis"] is None)
     failure_note = ""
@@ -898,6 +1162,14 @@ def write_report(output_dir, input_dir, entries):
     (output_dir / "report.html").write_text(page, encoding="utf-8")
 
 
+def analyze_entry(capture_path, bin_seconds):
+    try:
+        result = analyze(capture_path, bin_seconds)
+    except (OSError, ValueError, Scapy_Exception) as error:
+        return {"path": capture_path, "analysis": None, "error": str(error)}
+    return {"path": capture_path, "analysis": result, "error": None}
+
+
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Create one tabbed HTML report from PCAP/PCAPNG files in a folder."
@@ -948,21 +1220,20 @@ def main():
         print("No .pcap or .pcapng files found in {}".format(args.input_folder), file=sys.stderr)
         return 2
 
-    entries = []
-    for capture_path in capture_paths:
-        try:
-            result = analyze(capture_path, args.bin_seconds)
-        except (OSError, ValueError, Scapy_Exception) as error:
+    workers = min(len(capture_paths), os.cpu_count() or 1)
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        entries = list(
+            pool.map(
+                analyze_entry,
+                capture_paths,
+                [args.bin_seconds] * len(capture_paths),
+            )
+        )
+    for entry in entries:
+        if entry["analysis"] is None:
             print(
-                "Could not analyze {}: {}".format(capture_path.name, error),
+                "Could not analyze {}: {}".format(entry["path"].name, entry["error"]),
                 file=sys.stderr,
-            )
-            entries.append(
-                {"path": capture_path, "analysis": None, "error": str(error)}
-            )
-        else:
-            entries.append(
-                {"path": capture_path, "analysis": result, "error": None}
             )
 
     try:

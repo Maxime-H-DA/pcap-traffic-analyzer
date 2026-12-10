@@ -17,10 +17,13 @@ WhatsApp and a web chat app.
 
 For the Ookla captures we ran a speed test while recording. The screenshots in
 `ookla` show what the speed test measured. You can compare them with the
-throughput in the report.
+throughput in the speed test report.
 
-`report.html` is a report we already generated. Open it in a browser to see the
-result without running anything.
+We already generated one report for each folder. Open them in a browser to see
+the result without running anything.
+
+- `report-output/report.html` covers the captures in `test-files`.
+- `ookla-report/report.html` covers the captures in `ookla`.
 
 ## Run it yourself
 
